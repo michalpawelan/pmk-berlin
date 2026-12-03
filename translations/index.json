@@ -614,5 +614,17 @@
   "index.footer.brand_location": {
     "pl": "w Berlinie",
     "de": "in Berlin"
+  },
+  "index.mass.adoration_title": {
+    "pl": "Adoracja Najświętszego Sakramentu",
+    "de": "Eucharistische Anbetung"
+  },
+  "index.mass.adoration_thursday_label": {
+    "pl": "Każdy czwartek",
+    "de": "Jeden Donnerstag"
+  },
+  "index.mass.adoration_thursday_value": {
+    "pl": "adoracja w ciszy po Mszy Św. o 18:00, do 20:00",
+    "de": "stille Anbetung nach der Heiligen Messe um 18:00, bis 20:00 Uhr"
   }
 }

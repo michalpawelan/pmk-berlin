@@ -35,5 +35,13 @@
   "events.schedule.confession_note": {
     "pl": "Pon.–Sob. podczas Mszy wieczornej<br>Niedziela przed i podczas każdej Mszy Św.<br>I piątek miesiąca od 17:00",
     "de": "Mo.–Sa. während der Abendmesse<br>Sonntag vor und während jeder Heiligen Messe<br>1. Freitag im Monat ab 17:00 Uhr"
+  },
+  "events.schedule.adoration": {
+    "pl": "Adoracja",
+    "de": "Anbetung"
+  },
+  "events.schedule.adoration_note": {
+    "pl": "Każdy czwartek<br>adoracja w ciszy po Mszy Św. o 18:00<br>do 20:00",
+    "de": "Jeden Donnerstag<br>stille Anbetung nach der Heiligen Messe um 18:00<br>bis 20:00 Uhr"
   }
 }
