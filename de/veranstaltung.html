@@ -350,7 +350,7 @@ document.addEventListener('DOMContentLoaded', async function() {
   try {
     const cached = JSON.parse(localStorage.getItem('pmk-events-v1') || 'null');
     if (Array.isArray(cached)) {
-      const hit = cached.find(e => e && e.id === eventId);
+      const hit = EventsManager.findEventById(cached, eventId);
       if (hit) { renderEvent(hit); painted = true; }
     }
   } catch (e) { /* ignore — fall through to network */ }

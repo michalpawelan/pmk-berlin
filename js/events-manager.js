@@ -136,7 +136,26 @@ const EventsManager = (function() {
       });
     }
 
-    return events.filter(e => e.title && e.date);
+    return uniquifyEventIds(events.filter(e => e.title && e.date));
+  }
+
+  // Mehrere Termine mit gleichem Titel (z. B. Rekolekcje an 3 Tagen, Katecheza
+  // jeden Monat) ergaben dieselbe ID — die Detailseite zeigte dann immer den
+  // ersten Treffer. Doppelte bekommen deshalb das Datum angehängt; `slug`
+  // bleibt der reine Titel-Slug, damit alte Links weiter aufgelöst werden.
+  function uniquifyEventIds(events) {
+    const count = {};
+    events.forEach(e => { e.slug = e.id; count[e.id] = (count[e.id] || 0) + 1; });
+    const seen = {};
+    events.forEach(e => {
+      if (count[e.slug] < 2) return;
+      const datePart = String(e.date).toLowerCase().replace(/[^a-z0-9-]/g, '');
+      let id = `${e.slug}-${datePart}`;
+      if (seen[id]) id += `-${String(e.time || '').replace(/[^0-9]/g, '') || seen[id]}`;
+      seen[id] = (seen[id] || 0) + 1;
+      e.id = id;
+    });
+    return events;
   }
 
   async function fetchFromFallback() {
@@ -208,9 +227,30 @@ const EventsManager = (function() {
     );
   }
 
+  // Löst eine ID aus der URL gegen eine Event-Liste auf. Eindeutiger Treffer
+  // gewinnt; bei alten/mehrdeutigen Links (reiner Titel-Slug, veraltetes Datum,
+  // alter Cache mit doppelten IDs) den nächsten kommenden Termin nehmen,
+  // sonst den zuletzt vergangenen.
+  function findEventById(events, id) {
+    if (!Array.isArray(events) || !id) return undefined;
+    const list = events.filter(e => e && e.id);
+    const exact = list.filter(e => e.id === id);
+    if (exact.length === 1) return exact[0];
+    let candidates = exact;
+    if (!candidates.length) {
+      const base = id.replace(/-\d{4}-\d{2}-\d{2}(-\d+)?$/, '');
+      candidates = list.filter(e => (e.slug || e.id) === base);
+    }
+    if (!candidates.length) return undefined;
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const sorted = candidates.slice().sort((a, b) => new Date(a.date) - new Date(b.date));
+    return sorted.find(e => new Date(e.date) >= today) || sorted[sorted.length - 1];
+  }
+
   async function getEventById(id) {
     const events = await getEvents();
-    return events.find(e => e.id === id);
+    return findEventById(events, id);
   }
 
   // ============================================
@@ -358,6 +398,7 @@ const EventsManager = (function() {
     getFeaturedEvents,
     getEventsByCategory,
     getEventById,
+    findEventById,
 
     downloadICS,
     getGoogleCalendarUrl,

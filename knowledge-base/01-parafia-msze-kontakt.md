@@ -52,6 +52,10 @@ Uroczysta Msza niedzielna ze śpiewem — szczególnie o 12:00.
 - Dodatkowe terminy w Adwencie i Wielkim Poście — ogłaszane w parafii.
 - Spowiedź odbywa się po polsku.
 
+## PL — Adoracja Najświętszego Sakramentu
+
+- **W każdy czwartek:** adoracja w ciszy po Mszy Świętej o 18:00, **do 20:00**, w Bazylice.
+
 ## PL — Otwarcie Bazyliki / godziny otwarcia kościoła
 
 Bazylika jest otwierana **30 minut przed każdym nabożeństwem** (Msza Święta, nieszpory, nabożeństwo). Poza godzinami nabożeństw kościół jest zamknięty.
@@ -111,6 +115,10 @@ Die feierliche Sonntagsmesse mit Gesang ist besonders die 12-Uhr-Messe.
 - **Andere Freitage:** normal (während der 18:00-Messe) — keine zusätzlichen Zeiten.
 - Zusätzliche Termine im Advent und in der Fastenzeit — werden in der Pfarrei bekanntgegeben.
 - Beichte findet auf Polnisch statt.
+
+## DE — Eucharistische Anbetung
+
+- **Jeden Donnerstag:** stille Anbetung nach der Heiligen Messe um 18:00, **bis 20:00 Uhr**, in der Basilika.
 
 ## DE — Öffnungszeiten der Basilika
 
