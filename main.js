@@ -445,7 +445,26 @@
       });
     }
 
-    return events.filter(e => e.title && e.date);
+    return uniquifyEventIds(events.filter(e => e.title && e.date));
+  }
+
+  // Mehrere Termine mit gleichem Titel (z. B. Rekolekcje an 3 Tagen, Katecheza
+  // jeden Monat) ergaben dieselbe ID — die Detailseite zeigte dann immer den
+  // ersten Treffer. Doppelte bekommen deshalb das Datum angehängt; `slug`
+  // bleibt der reine Titel-Slug, damit alte Links weiter aufgelöst werden.
+  function uniquifyEventIds(events) {
+    const count = {};
+    events.forEach(e => { e.slug = e.id; count[e.id] = (count[e.id] || 0) + 1; });
+    const seen = {};
+    events.forEach(e => {
+      if (count[e.slug] < 2) return;
+      const datePart = String(e.date).toLowerCase().replace(/[^a-z0-9-]/g, '');
+      let id = `${e.slug}-${datePart}`;
+      if (seen[id]) id += `-${String(e.time || '').replace(/[^0-9]/g, '') || seen[id]}`;
+      seen[id] = (seen[id] || 0) + 1;
+      e.id = id;
+    });
+    return events;
   }
 
   // ============================================
