@@ -49,6 +49,40 @@ const EventsManager = (function() {
     }
   }
 
+  /* EVENT-IDS:BEGIN */
+  // Termin-IDs: Titel + Datum, damit zwei Termine mit gleichem Titel sich nicht
+  // ueberdecken (vorher zeigte die Detailseite immer den aeltesten). Steht
+  // identisch in main.js und js/events-manager.js, Test: scripts/test-event-ids.cjs
+  function eventSlug(title) {
+    const map = {'ą':'a','ć':'c','ę':'e','ł':'l','ń':'n','ó':'o','ś':'s','ź':'z','ż':'z'};
+    return String(title || '').toLowerCase()
+      .replace(/[ąćęłńóśźż]/g, c => map[c])
+      .replace(/\s+/g, '-')
+      .replace(/[^a-z0-9-]/g, '');
+  }
+
+  function assignEventIds(events) {
+    const seen = {};
+    return events.map((ev, i) => {
+      const slug = eventSlug(ev.title) || `event-${i}`;
+      let id = ev.date ? `${slug}-${ev.date}` : slug;
+      if (seen[id]) { seen[id] += 1; id = `${id}-${seen[id]}`; } else { seen[id] = 1; }
+      return Object.assign({}, ev, { id: id, slug: slug });
+    });
+  }
+
+  // todayIso: 'YYYY-MM-DD'. Alte Links (?id=nur-titel) fuehren zum naechsten
+  // kommenden Termin mit diesem Titel, sonst zum juengsten vergangenen.
+  function findEventById(events, id, todayIso) {
+    const exact = events.find(e => e.id === id);
+    if (exact) return exact;
+    const same = events.filter(e => e.slug === id && e.date);
+    if (!same.length) return undefined;
+    const byDate = same.slice().sort((a, b) => String(a.date).localeCompare(String(b.date)));
+    return byDate.find(e => String(e.date) >= todayIso) || byDate[byDate.length - 1];
+  }
+  /* EVENT-IDS:END */
+
   function parseGoogleSheetsData(data) {
     const rows = data.table.rows;
     const events = [];
@@ -87,11 +121,7 @@ const EventsManager = (function() {
         if (!dateStr && rawVal) dateStr = String(rawVal);
       }
 
-      // ID aus Titel generieren
       const title = getValue(0);
-      const slug = title.toLowerCase()
-        .replace(/[ąćęłńóśźżĄĆĘŁŃÓŚŹŻ]/g, c => ({'ą':'a','ć':'c','ę':'e','ł':'l','ń':'n','ó':'o','ś':'s','ź':'z','ż':'z','Ą':'a','Ć':'c','Ę':'e','Ł':'l','Ń':'n','Ó':'o','Ś':'s','Ź':'z','Ż':'z'}[c] || c))
-        .replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '');
 
       // Zeit parsen (Spalte C) - Google Sheets gibt Date(1899,11,30,HH,MM,SS) zurueck
       // Unterstuetzt auch Zeitbereiche wie "10:00-20:00" oder "10:00 - 20:00"
@@ -123,7 +153,6 @@ const EventsManager = (function() {
       const address = getValue(6) || 'Lilienthalstraße 5, 10965 Berlin';
 
       events.push({
-        id: slug || `event-${i}`,
         title: title,
         date: dateStr,
         time: timeStr,
@@ -136,7 +165,7 @@ const EventsManager = (function() {
       });
     }
 
-    return events.filter(e => e.title && e.date);
+    return assignEventIds(events.filter(e => e.title && e.date));
   }
 
   async function fetchFromFallback() {
@@ -213,7 +242,9 @@ const EventsManager = (function() {
 
   async function getEventById(id) {
     const events = await getEvents();
-    return events.find(e => e.id === id);
+    const d = new Date();
+    const todayIso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    return findEventById(events, id, todayIso);
   }
 
   // ============================================
